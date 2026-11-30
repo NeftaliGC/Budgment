@@ -17,6 +17,8 @@ Todos los cambios notables de Budgment se documentan aquí. El formato sigue
 - *(transactions)* Impedir gastos mayores que el saldo disponible
 - *(auth)* Validar el correo electrónico en el registro
 - *(settings)* Permitir elegir el idioma de la app
+- *(notifications)* Agregar recordatorio recurrente para registrar gastos
+- *(settings)* Agregar alemán y francés y rediseñar selector de idioma
 
 ### Correcciones
 - *(ui)* Evitar que el teclado tape campos en formularios

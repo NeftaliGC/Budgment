@@ -24,6 +24,7 @@ import android.content.res.Configuration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.Alignment
 import com.nintech.budgment.R
+import com.nintech.budgment.data.repository.AuthError
 import com.nintech.budgment.ui.common.SurfaceSystemBars
 import com.nintech.budgment.ui.common.toMessage
 import androidx.compose.ui.platform.LocalInspectionMode
@@ -162,7 +163,10 @@ fun RegisterScreenContent(
                 onValueChange = onEmailChange,
                 label = { Text(stringResource(R.string.register_email_label)) },
                 singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Email, autoCorrectEnabled = false, imeAction = ImeAction.Next
+                ),
+                isError = state.errorMessage == AuthError.INVALID_EMAIL || state.errorMessage == AuthError.EMAIL_TAKEN,
                 modifier = Modifier.fillMaxWidth()
             )
 

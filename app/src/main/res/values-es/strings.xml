@@ -259,6 +259,8 @@ Escribe tu contraseña para confirmar.</string>
     <string name="auth_error_invalid_credentials">Usuario o contraseña incorrectos</string>
     <string name="auth_error_empty_fields">Completa todos los campos obligatorios</string>
     <string name="auth_error_passwords_do_not_match">Las contraseñas no coinciden</string>
+    <string name="auth_error_invalid_email">Escribe un correo válido, por ejemplo nombre@dominio.com</string>
+    <string name="auth_error_email_taken">Ese correo ya está registrado</string>
     <string name="user_placeholder">Usuario</string>
 
     <!-- Home -->

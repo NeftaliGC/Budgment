@@ -29,7 +29,7 @@ class RegisterViewModel @Inject constructor(
 
     fun onNameChange(v: String) { _state.value = _state.value.copy(name = v, errorMessage = null) }
     fun onUsernameChange(v: String) { _state.value = _state.value.copy(username = v, errorMessage = null) }
-    fun onEmailChange(v: String) { _state.value = _state.value.copy(email = v) }
+    fun onEmailChange(v: String) { _state.value = _state.value.copy(email = v, errorMessage = null) }
     fun onPasswordChange(v: String) { _state.value = _state.value.copy(password = v, errorMessage = null) }
     fun onConfirmPasswordChange(v: String) { _state.value = _state.value.copy(confirmPassword = v, errorMessage = null) }
 

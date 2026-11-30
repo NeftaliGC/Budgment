@@ -26,6 +26,9 @@ interface UserDao {
     @Query("SELECT * FROM users WHERE username = :username LIMIT 1")
     suspend fun getByUsername(username: String): UserEntity?
 
+    @Query("SELECT * FROM users WHERE email = :email COLLATE NOCASE LIMIT 1")
+    suspend fun getByEmail(email: String): UserEntity?
+
     @Query("DELETE FROM transfers WHERE userId = :userId")
     suspend fun deleteTransfersOf(userId: String)
 

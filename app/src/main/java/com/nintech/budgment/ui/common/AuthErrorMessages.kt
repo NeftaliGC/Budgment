@@ -11,4 +11,6 @@ fun AuthError.toMessage(): String = when (this) {
     AuthError.INVALID_CREDENTIALS -> stringResource(R.string.auth_error_invalid_credentials)
     AuthError.EMPTY_FIELDS -> stringResource(R.string.auth_error_empty_fields)
     AuthError.PASSWORDS_DO_NOT_MATCH -> stringResource(R.string.auth_error_passwords_do_not_match)
+    AuthError.INVALID_EMAIL -> stringResource(R.string.auth_error_invalid_email)
+    AuthError.EMAIL_TAKEN -> stringResource(R.string.auth_error_email_taken)
 }

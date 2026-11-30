@@ -10,7 +10,9 @@ import java.util.UUID
 import javax.inject.Inject
 
 
-enum class AuthError { USERNAME_TAKEN, INVALID_CREDENTIALS, EMPTY_FIELDS, PASSWORDS_DO_NOT_MATCH }
+enum class AuthError {
+    USERNAME_TAKEN, INVALID_CREDENTIALS, EMPTY_FIELDS, PASSWORDS_DO_NOT_MATCH, INVALID_EMAIL, EMAIL_TAKEN
+}
 
 sealed class AuthResult {
     data class Success(val userId: String) : AuthResult()
@@ -44,17 +46,26 @@ class AuthRepositoryImpl @Inject constructor(
         if (name.isBlank() || username.isBlank() || password.isBlank()) {
             return AuthResult.Error(AuthError.EMPTY_FIELDS)
         }
+        // El correo es opcional: vacío se guarda como null, pero si se escribe debe ser válido.
+        val normalizedEmail = email?.let(EmailValidator::normalize)?.ifEmpty { null }
+        if (normalizedEmail != null && !EmailValidator.isValid(normalizedEmail)) {
+            return AuthResult.Error(AuthError.INVALID_EMAIL)
+        }
         if (password != confirmPassword) {
             return AuthResult.Error(AuthError.PASSWORDS_DO_NOT_MATCH)
         }
         if (userDao.getByUsername(username) != null) {
             return AuthResult.Error(AuthError.USERNAME_TAKEN)
         }
+        // La columna email es única: sin esta comprobación el insert lanzaría una excepción.
+        if (normalizedEmail != null && userDao.getByEmail(normalizedEmail) != null) {
+            return AuthResult.Error(AuthError.EMAIL_TAKEN)
+        }
         val user = UserEntity(
             id = UUID.randomUUID().toString(),
             name = name,
             username = username,
-            email = email?.ifBlank { null },
+            email = normalizedEmail,
             passwordHash = PasswordHasher.hash(password),
             defaultCurrency = "MXN"
         )

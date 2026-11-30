@@ -249,6 +249,8 @@ Enter your password to confirm.</string>
     <string name="auth_error_invalid_credentials">Wrong username or password</string>
     <string name="auth_error_empty_fields">Fill in all required fields</string>
     <string name="auth_error_passwords_do_not_match">The passwords don\'t match</string>
+    <string name="auth_error_invalid_email">Enter a valid email, for example name@domain.com</string>
+    <string name="auth_error_email_taken">That email is already registered</string>
     <string name="user_placeholder">User</string>
 
     <!-- Home -->

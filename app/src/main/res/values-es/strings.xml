@@ -94,9 +94,7 @@
     <string name="account_password_changed_text">Úsala la próxima vez que inicies sesión. Si restauras un respaldo anterior, volverá la contraseña que tenías cuando lo creaste.</string>
     <string name="account_error_generic">Algo salió mal. Inténtalo de nuevo.</string>
     <string name="account_delete_title">¿Eliminar tu cuenta?</string>
-    <string name="account_delete_text">Se borrarán para siempre tu usuario y todo lo que registraste: cuentas, movimientos, presupuestos, metas y fotos de recibos. No se puede deshacer. Si quieres conservar una copia, crea antes un respaldo.
-
-Escribe tu contraseña para confirmar.</string>
+    <string name="account_delete_text">Se borrarán para siempre tu usuario y todo lo que registraste: cuentas, movimientos, presupuestos, metas y fotos de recibos. No se puede deshacer. Si quieres conservar una copia, crea antes un respaldo. Escribe tu contraseña para confirmar.</string>
     <string name="account_delete_confirm">Eliminar cuenta</string>
 
     <!-- Seguridad -->
@@ -771,4 +769,10 @@ Escribe tu contraseña para confirmar.</string>
     <string name="transactions_filter_summary">%1$s · Ingresos %2$s · Gastos %3$s</string>
     <string name="transactions_filter_no_results_title">Sin resultados</string>
     <string name="transactions_filter_no_results_message">Ningún movimiento coincide con la búsqueda o los filtros.</string>
+    <string name="notification_channel_reminders">Recordatorios de gastos</string>
+    <string name="notification_channel_reminders_description">Avisos para que registres tus gastos y tus cuentas no se desincronicen.</string>
+    <string name="notification_expense_reminder_title">¿Ya registraste tus gastos?</string>
+    <string name="notification_expense_reminder_body">Anota lo que gastaste hoy para que tu saldo en Budgment coincida con el real.</string>
+    <string name="inbox_settings_expense_reminder">Recordatorio de gastos</string>
+    <string name="inbox_settings_expense_reminder_description">Te avisa dos veces al día si no has registrado nada en las últimas 12 horas.</string>
 </resources>

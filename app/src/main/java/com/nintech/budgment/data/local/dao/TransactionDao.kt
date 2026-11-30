@@ -39,4 +39,22 @@ interface TransactionDao {
 
     @Query("UPDATE transactions SET deletedAt = NULL WHERE id = :id")
     suspend fun restore(id: String)
+
+    /**
+     * True if the user logged an income or expense since [since] (epoch millis).
+     * Uses createdAt (when it was logged), not date (the effective date, which may be in the past).
+     * Transfers (categoryId IS NULL) don't count: they don't mean the user logged a real expense.
+     */
+    @Query(
+        """
+        SELECT EXISTS(
+            SELECT 1 FROM transactions
+            WHERE userId = :userId
+              AND createdAt >= :since
+              AND categoryId IS NOT NULL
+              AND deletedAt IS NULL
+        )
+    """
+    )
+    suspend fun hasLoggedSince(userId: String, since: Long): Boolean
 }

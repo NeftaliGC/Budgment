@@ -16,9 +16,19 @@ Todos los cambios notables de Budgment se documentan aquí. El formato sigue
 ### Nuevas funcionalidades
 - *(transactions)* Impedir gastos mayores que el saldo disponible
 - *(auth)* Validar el correo electrónico en el registro
+- *(settings)* Permitir elegir el idioma de la app
+
+### Correcciones
+- *(ui)* Evitar que el teclado tape campos en formularios
+
+### Documentación
+- *(changelog)* Añadir registro de cambios generado con git-cliff
 
 ### Compilación
 - Configurar applicationId y versión del build debug
+
+### Mantenimiento
+- *(git)* Ignorar archivos locales de Android Studio
 
 ## [1.0.0] - 2026-11-16
 

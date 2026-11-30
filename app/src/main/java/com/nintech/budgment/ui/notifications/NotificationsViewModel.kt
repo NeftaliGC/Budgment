@@ -28,6 +28,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.util.Calendar
 import javax.inject.Inject
+import com.nintech.budgment.notifications.ExpenseReminderWorker
 
 /** Qué se puede hacer todavía con un aviso. */
 enum class InboxAction {
@@ -135,6 +136,21 @@ class NotificationsViewModel @Inject constructor(
         viewModelScope.launch {
             notificationSettings.setReminderHour(hour)
             RecurringReminderWorker.schedule(context, hour, replace = true)
+            if (notificationSettings.preferences.first().expenseReminderEnabled) {
+                ExpenseReminderWorker.schedule(context, hour, replace = true)
+            }
+        }
+    }
+
+    fun setExpenseReminderEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            notificationSettings.setExpenseReminderEnabled(enabled)
+            if (enabled) {
+                val hour = notificationSettings.preferences.first().reminderHour
+                ExpenseReminderWorker.schedule(context, hour, replace = true)
+            } else {
+                ExpenseReminderWorker.cancel(context)
+            }
         }
     }
 

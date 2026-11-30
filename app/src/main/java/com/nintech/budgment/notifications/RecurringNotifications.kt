@@ -115,3 +115,51 @@ object BudgetNotifications {
         }
     }
 }
+
+private const val CHANNEL_REMINDERS = "reminders"
+private const val NOTIFICATION_EXPENSE_REMINDER = 1002
+
+object ExpenseReminderNotifications {
+
+    fun ensureChannel(context: Context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        val channel = NotificationChannel(
+            CHANNEL_REMINDERS,
+            context.getString(R.string.notification_channel_reminders),
+            NotificationManager.IMPORTANCE_DEFAULT
+        ).apply { description = context.getString(R.string.notification_channel_reminders_description) }
+        context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+    }
+
+    /** Recordatorio para registrar gastos. Al tocarlo se abre la app. */
+    fun show(context: Context) {
+        if (needsNotificationPermission(context)) return
+        ensureChannel(context)
+
+        val openApp = PendingIntent.getActivity(
+            context,
+            0,
+            Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val notification = NotificationCompat.Builder(context, CHANNEL_REMINDERS)
+            .setSmallIcon(R.drawable.ic_notification_budget)
+            .setContentTitle(context.getString(R.string.notification_expense_reminder_title))
+            .setContentText(context.getString(R.string.notification_expense_reminder_body))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(context.getString(R.string.notification_expense_reminder_body)))
+            .setContentIntent(openApp)
+            .setAutoCancel(true)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .build()
+
+        try {
+            NotificationManagerCompat.from(context).notify(NOTIFICATION_EXPENSE_REMINDER, notification)
+        } catch (_: SecurityException) {
+            // El permiso se revocó entre la comprobación y el aviso.
+        }
+    }
+
+    fun cancel(context: Context) {
+        NotificationManagerCompat.from(context).cancel(NOTIFICATION_EXPENSE_REMINDER)
+    }
+}

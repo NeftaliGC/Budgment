@@ -16,6 +16,7 @@ private val NOTIFY_RECURRING_KEY = booleanPreferencesKey("notify_recurring")
 private val NOTIFY_BUDGETS_KEY = booleanPreferencesKey("notify_budgets")
 private val REMINDER_HOUR_KEY = intPreferencesKey("reminder_hour")
 private val BUDGET_WARNING_PERCENT_KEY = intPreferencesKey("budget_warning_percent")
+private val NOTIFY_EXPENSE_REMINDER_KEY = booleanPreferencesKey("notify_expense_reminder")
 
 /**
  * Qué avisos llegan como notificación del teléfono y a qué hora se revisa cada día. La bandeja de
@@ -28,7 +29,9 @@ data class NotificationPreferences(
     val budgetsEnabled: Boolean = true,
     val reminderHour: Int = DEFAULT_REMINDER_HOUR,
     /** Aviso previo para todos los presupuestos; el del 100 % llega siempre. */
-    val budgetWarningPercent: Int = DEFAULT_BUDGET_WARNING_PERCENT
+    val budgetWarningPercent: Int = DEFAULT_BUDGET_WARNING_PERCENT,
+    /** Recordatorio para registrar gastos, dos veces al día. Es opt-in. */
+    val expenseReminderEnabled: Boolean = false
 ) {
     companion object {
         const val DEFAULT_REMINDER_HOUR = 9
@@ -41,6 +44,7 @@ interface NotificationSettings {
     suspend fun setBudgetsEnabled(enabled: Boolean)
     suspend fun setReminderHour(hour: Int)
     suspend fun setBudgetWarningPercent(percent: Int)
+    suspend fun setExpenseReminderEnabled(enabled: Boolean)
 }
 
 @Singleton
@@ -54,7 +58,8 @@ class NotificationSettingsImpl @Inject constructor(
             budgetsEnabled = it[NOTIFY_BUDGETS_KEY] ?: true,
             reminderHour = it[REMINDER_HOUR_KEY] ?: NotificationPreferences.DEFAULT_REMINDER_HOUR,
             budgetWarningPercent = it[BUDGET_WARNING_PERCENT_KEY]?.takeIf { p -> p in BUDGET_WARNING_OPTIONS }
-                ?: DEFAULT_BUDGET_WARNING_PERCENT
+                ?: DEFAULT_BUDGET_WARNING_PERCENT,
+            expenseReminderEnabled = it[NOTIFY_EXPENSE_REMINDER_KEY] ?: false
         )
     }
 
@@ -73,5 +78,9 @@ class NotificationSettingsImpl @Inject constructor(
 
     override suspend fun setReminderHour(hour: Int) {
         dataStore.edit { it[REMINDER_HOUR_KEY] = hour.coerceIn(0, 23) }
+    }
+
+    override suspend fun setExpenseReminderEnabled(enabled: Boolean) {
+        dataStore.edit { it[NOTIFY_EXPENSE_REMINDER_KEY] = enabled }
     }
 }

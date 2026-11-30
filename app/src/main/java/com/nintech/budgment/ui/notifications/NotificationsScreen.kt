@@ -124,7 +124,8 @@ fun NotificationsScreen(
         onRecurringEnabledChange = { viewModel?.setRecurringEnabled(it) },
         onBudgetsEnabledChange = { viewModel?.setBudgetsEnabled(it) },
         onBudgetWarningPercentChange = { viewModel?.setBudgetWarningPercent(it) },
-        onReminderHourChange = { viewModel?.setReminderHour(it) }
+        onReminderHourChange = { viewModel?.setReminderHour(it) },
+        onExpenseReminderEnabledChange = { viewModel?.setExpenseReminderEnabled(it) }
     )
 }
 
@@ -140,7 +141,8 @@ fun NotificationsScreen(
     onRecurringEnabledChange: (Boolean) -> Unit,
     onBudgetsEnabledChange: (Boolean) -> Unit,
     onBudgetWarningPercentChange: (Int) -> Unit,
-    onReminderHourChange: (Int) -> Unit
+    onReminderHourChange: (Int) -> Unit,
+    onExpenseReminderEnabledChange: (Boolean) -> Unit
 ) {
     SurfaceSystemBars()
     var showSettings by rememberSaveable { mutableStateOf(false) }
@@ -213,7 +215,8 @@ fun NotificationsScreen(
             onRecurringEnabledChange = onRecurringEnabledChange,
             onBudgetsEnabledChange = onBudgetsEnabledChange,
             onBudgetWarningPercentChange = onBudgetWarningPercentChange,
-            onReminderHourChange = onReminderHourChange
+            onReminderHourChange = onReminderHourChange,
+            onExpenseReminderEnabledChange = onExpenseReminderEnabledChange
         )
     }
 }
@@ -443,7 +446,8 @@ private fun NotificationSettingsSheet(
     onRecurringEnabledChange: (Boolean) -> Unit,
     onBudgetsEnabledChange: (Boolean) -> Unit,
     onBudgetWarningPercentChange: (Int) -> Unit,
-    onReminderHourChange: (Int) -> Unit
+    onReminderHourChange: (Int) -> Unit,
+    onExpenseReminderEnabledChange: (Boolean) -> Unit
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(
@@ -480,6 +484,13 @@ private fun NotificationSettingsSheet(
                 checked = preferences.budgetsEnabled,
                 enabled = systemEnabled,
                 onCheckedChange = onBudgetsEnabledChange
+            )
+            SwitchRow(
+                title = stringResource(R.string.inbox_settings_expense_reminder),
+                description = stringResource(R.string.inbox_settings_expense_reminder_description),
+                checked = preferences.expenseReminderEnabled,
+                enabled = systemEnabled,
+                onCheckedChange = onExpenseReminderEnabledChange
             )
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             OptionField(
@@ -603,7 +614,8 @@ private fun NotificationsScreenPreview() {
             onRecurringEnabledChange = {},
             onBudgetsEnabledChange = {},
             onBudgetWarningPercentChange = {},
-            onReminderHourChange = {}
+            onReminderHourChange = {},
+            onExpenseReminderEnabledChange = {}
         )
     }
 }

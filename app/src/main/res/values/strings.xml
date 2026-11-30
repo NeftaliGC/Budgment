@@ -94,9 +94,7 @@
     <string name="account_password_changed_text">Use it the next time you log in. If you restore an older backup, the password you had when you created it will come back.</string>
     <string name="account_error_generic">Something went wrong. Try again.</string>
     <string name="account_delete_title">Delete your account?</string>
-    <string name="account_delete_text">Your user and everything you recorded will be permanently deleted: accounts, transactions, budgets, goals and receipt photos. This can\'t be undone. If you want to keep a copy, create a backup first.
-
-Enter your password to confirm.</string>
+    <string name="account_delete_text">Your user and everything you recorded will be permanently deleted: accounts, transactions, budgets, goals and receipt photos. This can\'t be undone. If you want to keep a copy, create a backup first. Enter your password to confirm.</string>
     <string name="account_delete_confirm">Delete account</string>
 
     <!-- Security -->
@@ -749,4 +747,10 @@ Enter your password to confirm.</string>
     <string name="transactions_filter_summary">%1$s · Income %2$s · Expenses %3$s</string>
     <string name="transactions_filter_no_results_title">No results</string>
     <string name="transactions_filter_no_results_message">No transactions match your search or filters.</string>
+    <string name="notification_channel_reminders">Expense reminders</string>
+    <string name="notification_channel_reminders_description">Reminders to log your expenses so your accounts stay in sync.</string>
+    <string name="notification_expense_reminder_title">Have you logged your expenses?</string>
+    <string name="notification_expense_reminder_body">Add what you spent today so your Budgment balance matches your real one.</string>
+    <string name="inbox_settings_expense_reminder">Expense reminder</string>
+    <string name="inbox_settings_expense_reminder_description">Reminds you twice a day if you haven\'t logged anything in the last 12 hours.</string>
 </resources>

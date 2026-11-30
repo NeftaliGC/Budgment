@@ -1,0 +1,76 @@
+# git-cliff ~ archivo de configuración
+# https://git-cliff.org/docs/configuration
+
+[changelog]
+# Front matter de Jekyll + cabecera del changelog.
+header = """
+---
+layout: prose
+title: Registro de cambios
+description: Cambios notables de Budgment entre versiones.
+permalink: /changelog/
+---
+
+# Registro de cambios
+
+Todos los cambios notables de Budgment se documentan aquí. El formato sigue
+[Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y el versionado
+[Semantic Versioning](https://semver.org/lang/es/).\n
+"""
+# Cuerpo de cada versión. Los prefijos numéricos entre comentarios HTML solo
+# ordenan las secciones; git-cliff los elimina al renderizar.
+body = """
+{% if version %}\
+    ## [{{ version | trim_start_matches(pat="v") }}] - {{ timestamp | date(format="%Y-%m-%d", timezone="America/Mexico_City") }}
+{% else %}\
+    ## [Unreleased]
+{% endif %}\
+{% for entry in commits | commit_groups(groups=commit_parsers_groups) %}
+    ### {{ entry.group | striptags | trim | upper_first }}
+    {% for commit in entry.commits -%}
+        - {% if commit.scope %}*({{ commit.scope }})* {% endif %}{{ commit.message | upper_first }}
+    {% endfor -%}
+{% endfor %}
+
+"""
+# Quitar los espacios en blanco sobrantes al inicio y al final.
+trim = true
+# Renderizar el cuerpo aunque no haya versiones todavía.
+render_always = true
+# Los mensajes de commits no convencionales se conservan en "Otros cambios".
+postprocessors = []
+
+[git]
+# Analizar los commits según https://www.conventionalcommits.org
+conventional_commits = true
+# No descartar los commits que no sigan el estándar.
+filter_unconventional = false
+require_conventional = false
+# No dividir cada línea del cuerpo de un commit como un commit independiente.
+split_commits = false
+# Los cambios rupturistas no se omiten aunque coincidan con un parser que excluye.
+protect_breaking_commits = false
+# Clasificación de los commits en secciones.
+commit_parsers = [
+    { message = "^feat", group = "<!-- 0 -->Nuevas funcionalidades" },
+    { message = "^fix", group = "<!-- 1 -->Correcciones" },
+    { message = "^perf", group = "<!-- 2 -->Rendimiento" },
+    { message = "^refactor", group = "<!-- 3 -->Refactorización" },
+    { message = "^docs?", group = "<!-- 4 -->Documentación" },
+    { message = "^style", group = "<!-- 5 -->Estilo" },
+    { message = "^test", group = "<!-- 6 -->Pruebas" },
+    { message = "^build|^ci", group = "<!-- 7 -->Compilación" },
+    { message = "^chore|^revert", group = "<!-- 8 -->Mantenimiento" },
+    { message = ".*", group = "<!-- 9 -->Otros cambios" },
+]
+# No filtrar los commits que no coinciden con ningún parser.
+filter_commits = false
+fail_on_unmatched_commit = false
+link_parsers = []
+# Solo etiquetas que sigan el patrón vX.Y.Z.
+use_branch_tags = false
+topo_order = false
+topo_order_commits = true
+# Orden de los commits dentro de cada sección.
+sort_commits = "oldest"
+recurse_submodules = false

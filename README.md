@@ -17,6 +17,30 @@ Aplicación móvil Android para control de gastos y presupuestos personales. Los
 
 Sitio del proyecto y política de privacidad: <https://neftaligc.github.io/Budgment/> (publicado con GitHub Pages desde la carpeta [`docs/`](docs/)).
 
+## 📝 Registro de cambios
+
+El historial de versiones está en [`docs/changelog.md`](docs/changelog.md) y se publica en <https://neftaligc.github.io/Budgment/changelog/>. Se genera con [git-cliff](https://git-cliff.org/) a partir de los mensajes de commit.
+
+Para instalar git-cliff:
+
+```bash
+cargo install git-cliff
+git cliff --version
+```
+
+Para regenerar el changelog después de hacer commits:
+
+```bash
+./tools/generate_changelog.sh
+```
+
+Al cerrar una versión, crea el tag y pásalo al script para que la sección `Unreleased` pase a ser la versión:
+
+```bash
+git tag -a v1.1.0 -m "v1.1.0"
+./tools/generate_changelog.sh --tag v1.1.0
+```
+
 ## 🛠️ Stack técnico
 
 - **Lenguaje:** Kotlin
@@ -74,6 +98,7 @@ app/
 docs/                          # Sitio de GitHub Pages (Jekyll)
   ├─ index.html                # Portada
   ├─ politica-de-privacidad.md # Política de privacidad → /privacidad/
+  ├─ changelog.md              # Registro de cambios → /changelog/
   └─ budgment_schema.dbml
 ```
 

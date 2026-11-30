@@ -13,12 +13,14 @@ import com.nintech.budgment.data.local.entity.AccountEntity
 import com.nintech.budgment.data.local.entity.CategoryEntity
 import com.nintech.budgment.data.local.entity.RecurringTransactionEntity
 import com.nintech.budgment.data.local.entity.TransactionEntity
+import com.nintech.budgment.data.model.BalancePolicy
 import com.nintech.budgment.data.model.CategoryType
 import com.nintech.budgment.data.model.Recurrence
 import com.nintech.budgment.data.model.RecurrenceFrequency
 import com.nintech.budgment.data.model.frequency
 import com.nintech.budgment.data.repository.AccountRepository
 import com.nintech.budgment.data.repository.CategoryRepository
+import com.nintech.budgment.data.repository.InsufficientFundsException
 import com.nintech.budgment.data.repository.RecurringRepository
 import com.nintech.budgment.data.repository.TransactionRepository
 import com.nintech.budgment.data.session.SessionManager
@@ -82,6 +84,8 @@ data class TransactionFormState(
     val amountError: AmountError? = null,
     val categoryError: Boolean = false,
     val accountError: Boolean = false,
+    /** El gasto no cabe en el saldo de la cuenta elegida. */
+    val balanceError: Boolean = false,
     val photos: List<FormPhoto> = emptyList(),
     /** Se está reduciendo y guardando la foto recién tomada. */
     val processingPhoto: Boolean = false,
@@ -234,12 +238,15 @@ class TransactionFormViewModel @Inject constructor(
     fun onTypeChange(type: CategoryType) {
         _state.update { s ->
             val keepsCategory = s.categories.firstOrNull { it.id == s.categoryId }?.type == type
-            s.copy(type = type, categoryId = if (keepsCategory) s.categoryId else null, categoryError = false)
+            s.copy(
+                type = type, categoryId = if (keepsCategory) s.categoryId else null,
+                categoryError = false, balanceError = false
+            )
         }
     }
 
     fun onAmountChange(value: String) {
-        _state.update { it.copy(amountText = value, amountError = null) }
+        _state.update { it.copy(amountText = value, amountError = null, balanceError = false) }
     }
 
     fun onCategorySelected(categoryId: String) {
@@ -247,11 +254,11 @@ class TransactionFormViewModel @Inject constructor(
     }
 
     fun onAccountSelected(accountId: String) {
-        _state.update { it.copy(accountId = accountId, accountError = false) }
+        _state.update { it.copy(accountId = accountId, accountError = false, balanceError = false) }
     }
 
     fun onDateChange(dateMillis: Long) {
-        _state.update { it.copy(dateMillis = dateMillis) }
+        _state.update { it.copy(dateMillis = dateMillis, balanceError = false) }
     }
 
     fun onDescriptionChange(value: String) {
@@ -327,6 +334,17 @@ class TransactionFormViewModel @Inject constructor(
         }
     }
 
+    /** Saldo de la cuenta elegida justo antes de aplicar el movimiento que se está guardando. */
+    private fun availableBefore(account: AccountEntity): Long {
+        val previous = existingTransaction
+        return if (kind == TransactionFormKind.EDIT && previous?.accountId == account.id) {
+            // El saldo actual ya incluye el gasto que se está editando: se libera primero.
+            account.balanceCache - previous.amount
+        } else {
+            account.balanceCache
+        }
+    }
+
     fun save() {
         val s = _state.value
         // La foto que se está guardando se perdería: se espera a que termine.
@@ -342,7 +360,10 @@ class TransactionFormViewModel @Inject constructor(
 
         if (amountError != null || category == null || account == null || cents == null) {
             _state.update {
-                it.copy(amountError = amountError, categoryError = category == null, accountError = account == null)
+                it.copy(
+                    amountError = amountError, categoryError = category == null,
+                    accountError = account == null, balanceError = false
+                )
             }
             return
         }
@@ -350,49 +371,65 @@ class TransactionFormViewModel @Inject constructor(
         val signedAmount = if (s.type == CategoryType.EXPENSE) -cents else cents
         val description = s.description.trim().ifBlank { null }
 
+        // Las plantillas recurrentes no mueven saldo hasta que se registra una ocurrencia.
+        val appliesBalance = kind == TransactionFormKind.NEW ||
+            kind == TransactionFormKind.OCCURRENCE ||
+            (kind == TransactionFormKind.EDIT && existingTransaction != null)
+        if (appliesBalance && !BalancePolicy.canApply(availableBefore(account), signedAmount)) {
+            _state.update { it.copy(balanceError = true) }
+            return
+        }
+        _state.update { it.copy(balanceError = false) }
+
         viewModelScope.launch {
             val userId = sessionManager.currentUserId.filterNotNull().first()
             val frequency = s.frequency
             // Movimiento al que pertenecen las fotos; null si no se registró ninguno.
             var photosOwner: String? = null
             val newId = UUID.randomUUID().toString()
-            when (kind) {
-                TransactionFormKind.EDIT -> existingTransaction?.let { tx ->
-                    transactionRepository.updateTransaction(tx, account.id, category.id, signedAmount, description, s.dateMillis)
-                    photosOwner = tx.id
-                }
-                TransactionFormKind.NEW -> {
-                    if (frequency != null) {
-                        recurringRepository.createTransactionAndRecurring(
-                            userId, account.id, category.id, signedAmount, description, frequency, s.dateMillis, newId
-                        )
-                    } else {
-                        transactionRepository.createTransaction(
-                            userId, account.id, category.id, signedAmount, description, s.dateMillis, newId
-                        )
+            try {
+                when (kind) {
+                    TransactionFormKind.EDIT -> existingTransaction?.let { tx ->
+                        transactionRepository.updateTransaction(tx, account.id, category.id, signedAmount, description, s.dateMillis)
+                        photosOwner = tx.id
                     }
-                    photosOwner = newId
-                }
-                TransactionFormKind.OCCURRENCE -> {
-                    val id = recurringId
-                    val pendingOccurrence = occurrence
-                    if (id != null && pendingOccurrence != null) {
-                        val registered = recurringRepository.registerOccurrence(
-                            id, pendingOccurrence, account.id, category.id, signedAmount, description, s.dateMillis, newId
-                        )
-                        if (registered) photosOwner = newId
+                    TransactionFormKind.NEW -> {
+                        if (frequency != null) {
+                            recurringRepository.createTransactionAndRecurring(
+                                userId, account.id, category.id, signedAmount, description, frequency, s.dateMillis, newId
+                            )
+                        } else {
+                            transactionRepository.createTransaction(
+                                userId, account.id, category.id, signedAmount, description, s.dateMillis, newId
+                            )
+                        }
+                        photosOwner = newId
                     }
-                }
-                TransactionFormKind.RECURRING_NEW -> recurringRepository.createRecurring(
-                    userId, account.id, category.id, signedAmount, description,
-                    frequency ?: RecurrenceFrequency.MONTHLY, s.dateMillis
-                )
-                TransactionFormKind.RECURRING_EDIT -> existingRecurring?.let { recurring ->
-                    recurringRepository.updateRecurring(
-                        recurring, account.id, category.id, signedAmount, description,
+                    TransactionFormKind.OCCURRENCE -> {
+                        val id = recurringId
+                        val pendingOccurrence = occurrence
+                        if (id != null && pendingOccurrence != null) {
+                            val registered = recurringRepository.registerOccurrence(
+                                id, pendingOccurrence, account.id, category.id, signedAmount, description, s.dateMillis, newId
+                            )
+                            if (registered) photosOwner = newId
+                        }
+                    }
+                    TransactionFormKind.RECURRING_NEW -> recurringRepository.createRecurring(
+                        userId, account.id, category.id, signedAmount, description,
                         frequency ?: RecurrenceFrequency.MONTHLY, s.dateMillis
                     )
+                    TransactionFormKind.RECURRING_EDIT -> existingRecurring?.let { recurring ->
+                        recurringRepository.updateRecurring(
+                            recurring, account.id, category.id, signedAmount, description,
+                            frequency ?: RecurrenceFrequency.MONTHLY, s.dateMillis
+                        )
+                    }
                 }
+            } catch (_: InsufficientFundsException) {
+                // El saldo pudo cambiar desde que se validó el formulario: no se guarda nada.
+                _state.update { it.copy(balanceError = true) }
+                return@launch
             }
             val newPhotos = s.photos.filter { it.isNew }.map { File(it.path) }
             // Que cerrar la pantalla justo ahora no deje las fotos a medio guardar.

@@ -3,6 +3,7 @@ package com.nintech.budgment.data.repository
 import com.nintech.budgment.data.local.dao.AccountDao
 import com.nintech.budgment.data.local.entity.AccountEntity
 import com.nintech.budgment.data.model.AccountType
+import com.nintech.budgment.data.model.BalancePolicy
 import kotlinx.coroutines.flow.Flow
 import java.util.UUID
 import javax.inject.Inject
@@ -31,6 +32,11 @@ interface AccountRepository {
      */
     suspend fun deleteAccount(id: String): Boolean
 
+    /**
+     * Ajusta el saldo. Ningún movimiento puede dejar la cuenta por debajo de cero; si no cabe,
+     * lanza [InsufficientFundsException] antes de escribir. Debe llamarse dentro de una transacción
+     * para que el movimiento que lo originó se revierta también.
+     */
     suspend fun adjustBalance(accountId: String, delta: Long)
 }
 
@@ -99,6 +105,8 @@ class AccountRepositoryImpl @Inject constructor(
 
     override suspend fun adjustBalance(accountId: String, delta: Long) {
         val account = accountDao.getById(accountId) ?: return
-        accountDao.updateBalanceCache(accountId, account.balanceCache + delta)
+        val newBalance = BalancePolicy.resulting(account.balanceCache, delta)
+            ?: throw InsufficientFundsException()
+        accountDao.updateBalanceCache(accountId, newBalance)
     }
 }

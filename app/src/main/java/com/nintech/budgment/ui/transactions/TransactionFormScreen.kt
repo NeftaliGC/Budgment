@@ -362,17 +362,21 @@ private fun AmountField(state: TransactionFormState, onAmountChange: (String) ->
         label = { Text(stringResource(R.string.transaction_form_amount_label)) },
         textStyle = MaterialTheme.typography.headlineSmall.tabular,
         suffix = { state.selectedAccount?.let { Text(it.currency) } },
-        supportingText = state.amountError?.let { error ->
-            {
-                Text(
-                    stringResource(
-                        if (error == AmountError.REQUIRED) R.string.transaction_form_error_amount_required
-                        else R.string.transaction_form_error_invalid_amount
+        supportingText = if (state.balanceError) {
+            { Text(stringResource(R.string.error_insufficient_balance)) }
+        } else {
+            state.amountError?.let { error ->
+                {
+                    Text(
+                        stringResource(
+                            if (error == AmountError.REQUIRED) R.string.transaction_form_error_amount_required
+                            else R.string.transaction_form_error_invalid_amount
+                        )
                     )
-                )
+                }
             }
         },
-        isError = state.amountError != null,
+        isError = state.amountError != null || state.balanceError,
         singleLine = true,
         // Tras el monto se elige la categoría con chips: "Listo" cierra el teclado.
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),

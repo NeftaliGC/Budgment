@@ -169,6 +169,11 @@ fun TransferFormScreen(
                             R.string.transfer_form_balance_after_format,
                             formatCents(after, state.fromAccount?.currency.orEmpty())
                         )
+                    },
+                    errorText = if (state.insufficientBalanceError) {
+                        stringResource(R.string.error_insufficient_balance)
+                    } else {
+                        null
                     }
                 )
 

@@ -18,6 +18,7 @@
     <!-- Errores de formulario compartidos -->
     <string name="form_error_name_required">Escribe un nombre</string>
     <string name="form_error_invalid_amount">Escribe un monto válido, por ejemplo 1500.50</string>
+    <string name="error_insufficient_balance">Saldo insuficiente: no puedes gastar más de lo que hay en la cuenta.</string>
     <string name="common_more_options">Más opciones</string>
 
     <!-- Header -->

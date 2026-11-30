@@ -7,6 +7,7 @@ import com.nintech.budgment.data.model.SupportedCurrency
 import com.nintech.budgment.data.repository.AccountRepository
 import com.nintech.budgment.data.repository.CategoryRepository
 import com.nintech.budgment.data.repository.ExchangeRateRepository
+import com.nintech.budgment.data.repository.InsufficientFundsException
 import com.nintech.budgment.data.repository.TransactionRepository
 import com.nintech.budgment.data.repository.TransferRepository
 import com.nintech.budgment.data.repository.RecurringRepository
@@ -25,8 +26,11 @@ import com.nintech.budgment.ui.transactions.TransactionWithDetails
 import com.nintech.budgment.ui.transactions.buildTransactionDetails
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -83,6 +87,10 @@ class HomeViewModel @Inject constructor(
     private val uiPreferences: UiPreferences,
     private val sessionManager: SessionManager
 ) : ViewModel() {
+
+    /** Un gasto rechazado por falta de saldo se avisa con un Snackbar en la pantalla. */
+    private val _insufficientBalanceEvents = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val insufficientBalanceEvents: SharedFlow<Unit> = _insufficientBalanceEvents.asSharedFlow()
 
     val uiState: StateFlow<HomeUiState> = sessionManager.currentUserId
         .flatMapLatest { userId ->
@@ -176,7 +184,11 @@ class HomeViewModel @Inject constructor(
     /** Registra la ocurrencia tal cual. Si ya se resolvió (doble toque), no hace nada. */
     fun registerRecurring(item: RecurringItem) {
         viewModelScope.launch {
-            recurringRepository.registerOccurrenceAsIs(item.recurring.id, item.recurring.nextOccurrence)
+            try {
+                recurringRepository.registerOccurrenceAsIs(item.recurring.id, item.recurring.nextOccurrence)
+            } catch (_: InsufficientFundsException) {
+                _insufficientBalanceEvents.tryEmit(Unit)
+            }
         }
     }
 

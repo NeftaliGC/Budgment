@@ -18,6 +18,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -54,6 +55,12 @@ fun TransactionsListScreen(
         val uiState by viewModel.uiState.collectAsState()
         val viewingPhotos by viewModel.viewingPhotos.collectAsState()
         val snackbarHostState = remember { SnackbarHostState() }
+        val context = LocalContext.current
+        LaunchedEffect(viewModel) {
+            viewModel.insufficientBalanceEvents.collect {
+                snackbarHostState.showSnackbar(context.getString(R.string.error_insufficient_balance))
+            }
+        }
 
         if (viewingPhotos.isNotEmpty()) {
             // Solo para ver: las fotos se quitan desde el formulario del movimiento.

@@ -24,10 +24,13 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import com.nintech.budgment.notifications.RecurringNotifications
 import com.nintech.budgment.ui.recurring.PendingRecurringCard
@@ -60,6 +63,7 @@ import com.nintech.budgment.ui.theme.BudgmentTheme
 import com.nintech.budgment.ui.theme.tabular
 import com.nintech.budgment.ui.transactions.TransactionRow
 import com.nintech.budgment.ui.transactions.TransactionWithDetails
+import kotlinx.coroutines.flow.SharedFlow
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import androidx.compose.ui.res.pluralStringResource
@@ -100,6 +104,7 @@ fun HomeScreen(
         onReviewRecurring = { onReviewRecurring(it.recurring.id) },
         onSnoozeRecurring = { viewModel?.snoozeRecurring(it) },
         onSkipRecurring = { viewModel?.skipRecurring(it) },
+        insufficientBalanceEvents = viewModel?.insufficientBalanceEvents,
         onGoalClick = onGoalClick,
         onAddGoalClick = onAddGoalClick,
         onGoalsExpandedChange = { viewModel?.setGoalsExpanded(it) }
@@ -129,6 +134,7 @@ fun HomeScreenContent(
     onReviewRecurring: (RecurringItem) -> Unit = {},
     onSnoozeRecurring: (RecurringItem) -> Unit = {},
     onSkipRecurring: (RecurringItem) -> Unit = {},
+    insufficientBalanceEvents: SharedFlow<Unit>? = null,
     onGoalClick: (String) -> Unit = {},
     onAddGoalClick: () -> Unit = {},
     onGoalsExpandedChange: (Boolean) -> Unit = {}
@@ -141,12 +147,20 @@ fun HomeScreenContent(
         if (hasPending) RecurringNotifications.cancelPending(context)
     }
 
+    val snackbarHostState = remember { SnackbarHostState() }
+    LaunchedEffect(insufficientBalanceEvents) {
+        insufficientBalanceEvents?.collect {
+            snackbarHostState.showSnackbar(context.getString(R.string.error_insufficient_balance))
+        }
+    }
+
     BudgmentScaffold(
         currentRoute = currentRoute,
         onNavigateToTab = onNavigateToTab,
         onSettingsClick = onSettingsClick,
         onStatisticsClick = onStatisticsClick,
         onNotificationsClick = onNotificationsClick,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
             // Registrar un movimiento es la acción principal de la app; sin cuentas no aplica.
             if (uiState.hasAccounts) {

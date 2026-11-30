@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.nintech.budgment.data.local.entity.AccountEntity
 import com.nintech.budgment.data.repository.AccountRepository
 import com.nintech.budgment.data.repository.ExchangeRateRepository
+import com.nintech.budgment.data.repository.InsufficientFundsException
 import com.nintech.budgment.data.repository.TransferRepository
 import com.nintech.budgment.data.session.SessionManager
 import com.nintech.budgment.ui.common.centsToInputText
@@ -42,6 +43,8 @@ data class TransferFormState(
     val amountError: AmountError? = null,
     val amountInError: AmountError? = null,
     val sameAccountError: Boolean = false,
+    /** El origen no tiene saldo para la transferencia. */
+    val insufficientBalanceError: Boolean = false,
     val isEditing: Boolean = false,
     val isSaved: Boolean = false,
     val isLoading: Boolean = true
@@ -146,7 +149,10 @@ class TransferFormViewModel @Inject constructor(
     private fun updateAccounts(pick: (TransferFormState) -> Pair<String?, String?>) {
         _state.update { s ->
             val (from, to) = pick(s)
-            val next = s.copy(fromAccountId = from, toAccountId = to, sameAccountError = false)
+            val next = s.copy(
+                fromAccountId = from, toAccountId = to,
+                sameAccountError = false, insufficientBalanceError = false
+            )
             val pairChanged = s.fromAccount?.currency != next.fromAccount?.currency ||
                 s.toAccount?.currency != next.toAccount?.currency
             if (pairChanged) next.copy(amountInEdited = false, amountInText = "", amountInError = null) else next
@@ -155,7 +161,7 @@ class TransferFormViewModel @Inject constructor(
     }
 
     fun onAmountChange(value: String) {
-        _state.update { it.copy(amountText = value, amountError = null) }
+        _state.update { it.copy(amountText = value, amountError = null, insufficientBalanceError = false) }
         refreshSuggestedAmountIn()
     }
 
@@ -216,18 +222,34 @@ class TransferFormViewModel @Inject constructor(
             cents == null || centsIn == null
         ) {
             _state.update {
-                it.copy(amountError = amountError, amountInError = amountInError, sameAccountError = sameAccount)
+                it.copy(
+                    amountError = amountError, amountInError = amountInError,
+                    sameAccountError = sameAccount, insufficientBalanceError = false
+                )
             }
             return
         }
 
+        // Ya se mostró el saldo resultante: ahora además impide guardar si queda negativo.
+        val balanceAfter = s.fromBalanceAfter
+        if (balanceAfter != null && balanceAfter < 0) {
+            _state.update { it.copy(insufficientBalanceError = true) }
+            return
+        }
+        _state.update { it.copy(insufficientBalanceError = false) }
+
         val description = s.description.trim().ifBlank { null }
         viewModelScope.launch {
-            if (transferId != null) {
-                transferRepository.updateTransfer(transferId, from.id, to.id, cents, centsIn, description, s.dateMillis)
-            } else {
-                val userId = sessionManager.currentUserId.filterNotNull().first()
-                transferRepository.createTransfer(userId, from.id, to.id, cents, centsIn, description, s.dateMillis)
+            try {
+                if (transferId != null) {
+                    transferRepository.updateTransfer(transferId, from.id, to.id, cents, centsIn, description, s.dateMillis)
+                } else {
+                    val userId = sessionManager.currentUserId.filterNotNull().first()
+                    transferRepository.createTransfer(userId, from.id, to.id, cents, centsIn, description, s.dateMillis)
+                }
+            } catch (_: InsufficientFundsException) {
+                _state.update { it.copy(insufficientBalanceError = true) }
+                return@launch
             }
             _state.update { it.copy(isSaved = true) }
         }

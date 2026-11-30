@@ -8,6 +8,7 @@ import com.nintech.budgment.data.local.entity.TransactionEntity
 import com.nintech.budgment.data.model.CategoryType
 import com.nintech.budgment.data.repository.AccountRepository
 import com.nintech.budgment.data.repository.CategoryRepository
+import com.nintech.budgment.data.repository.InsufficientFundsException
 import com.nintech.budgment.data.repository.TransactionRepository
 import com.nintech.budgment.data.session.SessionManager
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -173,6 +174,10 @@ class TransactionsViewModel @Inject constructor(
     private val _viewingPhotos = MutableStateFlow<List<String>>(emptyList())
     val viewingPhotos: StateFlow<List<String>> = _viewingPhotos.asStateFlow()
 
+    /** Una restauración que no cabe en el saldo se avisa desde la lista con un Snackbar. */
+    private val _insufficientBalanceEvents = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val insufficientBalanceEvents: SharedFlow<Unit> = _insufficientBalanceEvents.asSharedFlow()
+
     fun onViewPhotos(transactionId: String) {
         viewModelScope.launch { _viewingPhotos.value = attachmentRepository.photoPaths(transactionId) }
     }
@@ -233,19 +238,35 @@ class TransactionsViewModel @Inject constructor(
     fun clearFilters() = filter.update { TransactionFilter() }
 
     fun deleteTransaction(id: String) {
-        viewModelScope.launch { transactionRepository.deleteTransaction(id) }
+        viewModelScope.launch {
+            runCatchingInsufficientBalance { transactionRepository.deleteTransaction(id) }
+        }
     }
 
     fun restoreTransaction(id: String) {
-        viewModelScope.launch { transactionRepository.restoreTransaction(id) }
+        viewModelScope.launch {
+            runCatchingInsufficientBalance { transactionRepository.restoreTransaction(id) }
+        }
     }
 
     /** Borra las dos patas de la transferencia y revierte ambos saldos. */
     fun deleteTransfer(id: String) {
-        viewModelScope.launch { transferRepository.deleteTransfer(id) }
+        viewModelScope.launch {
+            runCatchingInsufficientBalance { transferRepository.deleteTransfer(id) }
+        }
     }
 
     fun restoreTransfer(id: String) {
-        viewModelScope.launch { transferRepository.restoreTransfer(id) }
+        viewModelScope.launch {
+            runCatchingInsufficientBalance { transferRepository.restoreTransfer(id) }
+        }
+    }
+
+    private suspend fun runCatchingInsufficientBalance(operation: suspend () -> Unit) {
+        try {
+            operation()
+        } catch (_: InsufficientFundsException) {
+            _insufficientBalanceEvents.tryEmit(Unit)
+        }
     }
 }

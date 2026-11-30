@@ -20,6 +20,7 @@
     <!-- Shared form errors -->
     <string name="form_error_name_required">Enter a name</string>
     <string name="form_error_invalid_amount">Enter a valid amount, for example 1500.50</string>
+    <string name="error_insufficient_balance">Insufficient balance: you can\'t spend more than the account holds.</string>
     <string name="common_more_options">More options</string>
 
     <!-- Header -->

@@ -1,5 +1,7 @@
 package com.nintech.budgment.data.repository
 
+import androidx.room.withTransaction
+import com.nintech.budgment.data.local.BudgmentDatabase
 import com.nintech.budgment.data.local.dao.TransactionDao
 import com.nintech.budgment.data.local.entity.TransactionEntity
 import kotlinx.coroutines.flow.Flow
@@ -20,6 +22,7 @@ interface TransactionRepository {
 }
 
 class TransactionRepositoryImpl @Inject constructor(
+    private val database: BudgmentDatabase,
     private val transactionDao: TransactionDao,
     private val accountRepository: AccountRepository
 ) : TransactionRepository {
@@ -33,7 +36,7 @@ class TransactionRepositoryImpl @Inject constructor(
     override suspend fun createTransaction(
         userId: String, accountId: String, categoryId: String, amount: Long, description: String?, date: Long,
         transactionId: String
-    ) {
+    ) = database.withTransaction {
         transactionDao.insert(
             TransactionEntity(
                 id = transactionId,
@@ -45,13 +48,15 @@ class TransactionRepositoryImpl @Inject constructor(
                 date = date
             )
         )
+        // Si el gasto no cabe, adjustBalance lanza y la transacción descarta el movimiento.
         accountRepository.adjustBalance(accountId, amount)
     }
 
     override suspend fun updateTransaction(
         transaction: TransactionEntity, accountId: String, categoryId: String, amount: Long, description: String?, date: Long
-    ) {
-        // Revierte el efecto en la cuenta original y aplica el nuevo en la cuenta (nueva o misma)
+    ) = database.withTransaction {
+        // Revierte el efecto en la cuenta original y aplica el nuevo en la cuenta (nueva o misma).
+        // Si va a la misma cuenta, el importe antiguo se libera antes de comprobar el nuevo.
         accountRepository.adjustBalance(transaction.accountId, -transaction.amount)
         accountRepository.adjustBalance(accountId, amount)
 
@@ -67,15 +72,15 @@ class TransactionRepositoryImpl @Inject constructor(
         )
     }
 
-    override suspend fun deleteTransaction(id: String) {
-        val transaction = transactionDao.getById(id) ?: return
+    override suspend fun deleteTransaction(id: String) = database.withTransaction {
+        val transaction = transactionDao.getById(id) ?: return@withTransaction
         accountRepository.adjustBalance(transaction.accountId, -transaction.amount)
         transactionDao.softDelete(id)
     }
 
-    override suspend fun restoreTransaction(id: String) {
-        val transaction = transactionDao.getById(id) ?: return
-        if (transaction.deletedAt == null) return
+    override suspend fun restoreTransaction(id: String) = database.withTransaction {
+        val transaction = transactionDao.getById(id) ?: return@withTransaction
+        if (transaction.deletedAt == null) return@withTransaction
         transactionDao.restore(id)
         accountRepository.adjustBalance(transaction.accountId, transaction.amount)
     }

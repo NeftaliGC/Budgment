@@ -51,6 +51,13 @@
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_dark">Dark</string>
 
+    <!-- Language -->
+    <string name="settings_language_title">Language</string>
+    <string name="settings_language_description">Choose the language of the app, even if your phone is in another one.</string>
+    <string name="settings_language_system">Same as phone</string>
+    <string name="settings_language_english">English</string>
+    <string name="settings_language_spanish">Spanish</string>
+
     <!-- Export -->
     <string name="settings_export_title">Export transactions</string>
     <string name="settings_export_description">Save your transactions to a CSV file to open in Excel, Google Sheets or another spreadsheet app.</string>

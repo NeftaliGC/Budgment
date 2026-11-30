@@ -37,6 +37,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.nintech.budgment.R
+import com.nintech.budgment.data.model.AppLanguage
 import com.nintech.budgment.data.model.SupportedCurrency
 import com.nintech.budgment.data.model.ThemeMode
 import com.nintech.budgment.data.session.AppLockConfig
@@ -54,6 +55,7 @@ fun SettingsScreen(
         val state by viewModel.state.collectAsState()
         val lockConfig by viewModel.lockConfig.collectAsState()
         val themeMode by viewModel.themeMode.collectAsState()
+        val language by viewModel.language.collectAsState()
         SettingsScreenContent(
             state = state,
             onDefaultCurrencyChange = viewModel::onDefaultCurrencyChange,
@@ -69,6 +71,7 @@ fun SettingsScreen(
                 }
             },
             appearance = { AppearanceSection(themeMode, viewModel::setThemeMode) },
+            language = { LanguageSection(language, viewModel::setLanguage) },
             photos = { PhotosSection() },
             backup = { BackupSection() },
             export = { ExportSection() },
@@ -85,6 +88,7 @@ fun SettingsScreen(
             photos = { PhotosSectionContent(PhotosSettingsState(), onRetentionSelected = {}) },
             backup = { BackupSectionContent(busy = false, onCreateClick = {}, onRestoreClick = {}) },
             appearance = { AppearanceSection(ThemeMode.SYSTEM, onThemeModeChange = {}) },
+            language = { LanguageSection(AppLanguage.SYSTEM, onLanguageChange = {}) },
             export = { ExportSectionContent(busy = false, onExportClick = {}) },
             account = { AccountSectionContent(onChangePasswordClick = {}, onDeleteUserClick = {}) }
         )
@@ -100,6 +104,7 @@ fun SettingsScreenContent(
     security: @Composable () -> Unit = {},
     photos: @Composable () -> Unit = {},
     appearance: @Composable () -> Unit = {},
+    language: @Composable () -> Unit = {},
     export: @Composable () -> Unit = {},
     account: @Composable () -> Unit = {},
     backup: @Composable () -> Unit = {}
@@ -195,6 +200,9 @@ fun SettingsScreenContent(
             appearance()
 
             HorizontalDivider(Modifier.padding(vertical = 24.dp))
+            language()
+
+            HorizontalDivider(Modifier.padding(vertical = 24.dp))
             security()
 
             HorizontalDivider(Modifier.padding(vertical = 24.dp))
@@ -227,6 +235,7 @@ private fun SettingsScreenPreview() {
             photos = { PhotosSectionContent(PhotosSettingsState(), onRetentionSelected = {}) },
             backup = { BackupSectionContent(busy = false, onCreateClick = {}, onRestoreClick = {}) },
             appearance = { AppearanceSection(ThemeMode.SYSTEM, onThemeModeChange = {}) },
+            language = { LanguageSection(AppLanguage.SYSTEM, onLanguageChange = {}) },
             export = { ExportSectionContent(busy = false, onExportClick = {}) },
             account = { AccountSectionContent(onChangePasswordClick = {}, onDeleteUserClick = {}) }
         )

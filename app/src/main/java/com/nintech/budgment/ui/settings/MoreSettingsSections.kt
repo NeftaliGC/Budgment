@@ -37,6 +37,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.nintech.budgment.R
+import com.nintech.budgment.data.model.AppLanguage
 import com.nintech.budgment.data.model.ThemeMode
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -87,6 +88,46 @@ fun AppearanceSection(themeMode: ThemeMode, onThemeModeChange: (ThemeMode) -> Un
                             ThemeMode.SYSTEM -> R.string.settings_theme_system
                             ThemeMode.LIGHT -> R.string.settings_theme_light
                             ThemeMode.DARK -> R.string.settings_theme_dark
+                        }
+                    ),
+                    style = MaterialTheme.typography.bodyLarge
+                )
+            }
+        }
+    }
+}
+
+// Idioma
+
+/** Idioma de la app, con opción de seguir al teléfono. */
+@Composable
+fun LanguageSection(language: AppLanguage, onLanguageChange: (AppLanguage) -> Unit) {
+    Column(Modifier.padding(horizontal = 24.dp)) {
+        SectionHeader(
+            title = stringResource(R.string.settings_language_title),
+            description = stringResource(R.string.settings_language_description)
+        )
+    }
+    Spacer(Modifier.height(8.dp))
+    Column(Modifier.selectableGroup()) {
+        AppLanguage.entries.forEach { option ->
+            val selected = option == language
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .selectable(selected = selected, role = Role.RadioButton, onClick = { onLanguageChange(option) })
+                    .padding(horizontal = 24.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                RadioButton(selected = selected, onClick = null)
+                Spacer(Modifier.width(16.dp))
+                Text(
+                    text = stringResource(
+                        when (option) {
+                            AppLanguage.SYSTEM -> R.string.settings_language_system
+                            AppLanguage.ENGLISH -> R.string.settings_language_english
+                            AppLanguage.SPANISH -> R.string.settings_language_spanish
                         }
                     ),
                     style = MaterialTheme.typography.bodyLarge

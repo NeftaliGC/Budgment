@@ -2,6 +2,7 @@ package com.nintech.budgment.ui.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nintech.budgment.data.model.AppLanguage
 import com.nintech.budgment.data.model.SupportedCurrency
 import com.nintech.budgment.data.model.ThemeMode
 import com.nintech.budgment.data.session.UiPreferences
@@ -10,6 +11,7 @@ import kotlinx.coroutines.flow.stateIn
 import com.nintech.budgment.data.repository.UserRepository
 import com.nintech.budgment.data.session.AppLockConfig
 import com.nintech.budgment.data.session.AppLockSettings
+import com.nintech.budgment.data.session.LanguageController
 import com.nintech.budgment.data.session.SessionManager
 import com.nintech.budgment.security.AppLockManager
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -33,7 +35,8 @@ class SettingsViewModel @Inject constructor(
     private val sessionManager: SessionManager,
     appLock: AppLockManager,
     private val lockSettings: AppLockSettings,
-    private val uiPreferences: UiPreferences
+    private val uiPreferences: UiPreferences,
+    private val languageController: LanguageController
 ) : ViewModel() {
 
     val themeMode: StateFlow<ThemeMode> = uiPreferences.themeMode
@@ -41,6 +44,13 @@ class SettingsViewModel @Inject constructor(
 
     fun setThemeMode(mode: ThemeMode) {
         viewModelScope.launch { uiPreferences.setThemeMode(mode) }
+    }
+
+    val language: StateFlow<AppLanguage> = uiPreferences.language
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AppLanguage.SYSTEM)
+
+    fun setLanguage(language: AppLanguage) {
+        viewModelScope.launch { languageController.setLanguage(language) }
     }
 
     /** null mientras se lee. */

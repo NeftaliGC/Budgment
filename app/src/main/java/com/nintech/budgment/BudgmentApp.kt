@@ -2,7 +2,9 @@ package com.nintech.budgment
 
 import android.app.Application
 import com.nintech.budgment.data.attachments.AttachmentRepository
+import com.nintech.budgment.data.session.LanguageController
 import com.nintech.budgment.data.session.NotificationSettings
+import com.nintech.budgment.data.session.UiPreferences
 import com.nintech.budgment.notifications.BudgetNotifications
 import com.nintech.budgment.notifications.RecurringNotifications
 import com.nintech.budgment.notifications.RecurringReminderWorker
@@ -11,6 +13,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -23,10 +26,18 @@ class BudgmentApp : Application() {
     @Inject
     lateinit var attachmentRepository: AttachmentRepository
 
+    @Inject
+    lateinit var uiPreferences: UiPreferences
+
+    @Inject
+    lateinit var languageController: LanguageController
+
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     override fun onCreate() {
         super.onCreate()
+        // Antes de crear canales o notificaciones: sus textos deben usar el idioma elegido.
+        languageController.apply(runBlocking { uiPreferences.language.first() })
         RecurringNotifications.ensureChannel(this)
         BudgetNotifications.ensureChannel(this)
         appScope.launch {

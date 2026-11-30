@@ -1,5 +1,6 @@
 package com.nintech.budgment
 
+import android.content.Context
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
@@ -10,7 +11,9 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.fragment.app.FragmentActivity
+import com.nintech.budgment.data.model.AppLanguage
 import com.nintech.budgment.data.model.ThemeMode
+import com.nintech.budgment.data.session.LanguageController
 import com.nintech.budgment.data.session.UiPreferences
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -33,6 +36,15 @@ class MainActivity : FragmentActivity() {
 
     @Inject lateinit var appLock: AppLockManager
     @Inject lateinit var uiPreferences: UiPreferences
+    @Inject lateinit var languageController: LanguageController
+
+    /** Último idioma aplicado, para no volver a recrear la actividad al volver a primer plano. */
+    private var appliedLanguage: AppLanguage? = null
+
+    override fun attachBaseContext(newBase: Context) {
+        // Los textos de Compose se resuelven con este contexto, no con Locale.getDefault().
+        super.attachBaseContext(LanguageController.localizedContext(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -40,8 +52,12 @@ class MainActivity : FragmentActivity() {
             navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT)
         )
         hideFromRecentsWhenLocked()
-        // Se lee antes del primer cuadro para que la app no parpadee con el tema del teléfono.
+        // Se lee antes del primer cuadro para que la app no parpadee con el tema o el idioma del teléfono.
         val initialTheme = runBlocking { uiPreferences.themeMode.first() }
+        val initialLanguage = runBlocking { uiPreferences.language.first() }
+        appliedLanguage = initialLanguage
+        languageController.apply(initialLanguage)
+        observeLanguageChanges()
         setContent {
             val themeMode by uiPreferences.themeMode.collectAsState(initial = initialTheme)
             val darkTheme = when (themeMode) {
@@ -51,6 +67,21 @@ class MainActivity : FragmentActivity() {
             }
             BudgmentTheme(darkTheme = darkTheme) {
                 BudgmentRoot()
+            }
+        }
+    }
+
+    /** Recrea la actividad para que Compose vuelva a resolver los textos con el nuevo idioma. */
+    private fun observeLanguageChanges() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                uiPreferences.language.collect { language ->
+                    if (language == appliedLanguage) return@collect
+                    appliedLanguage = language
+                    languageController.apply(language)
+                    // En 13+ el sistema también puede recrearla; hacerlo aquí lo garantiza.
+                    recreate()
+                }
             }
         }
     }

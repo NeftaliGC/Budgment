@@ -50,6 +50,13 @@
     <string name="settings_theme_light">Claro</string>
     <string name="settings_theme_dark">Oscuro</string>
 
+    <!-- Idioma -->
+    <string name="settings_language_title">Idioma</string>
+    <string name="settings_language_description">Elige el idioma de la app aunque el teléfono esté en otro.</string>
+    <string name="settings_language_system">Igual que el teléfono</string>
+    <string name="settings_language_english">Inglés</string>
+    <string name="settings_language_spanish">Español</string>
+
     <!-- Exportar -->
     <string name="settings_export_title">Exportar movimientos</string>
     <string name="settings_export_description">Guarda tus movimientos en un archivo CSV para abrirlo en Excel, Google Sheets u otra hoja de cálculo.</string>

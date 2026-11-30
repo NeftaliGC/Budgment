@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.nintech.budgment.data.model.AppLanguage
 import com.nintech.budgment.data.model.ThemeMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -13,6 +14,7 @@ import javax.inject.Singleton
 
 private val HOME_GOALS_EXPANDED_KEY = booleanPreferencesKey("home_goals_expanded")
 private val THEME_MODE_KEY = stringPreferencesKey("theme_mode")
+private val LANGUAGE_KEY = stringPreferencesKey("app_language")
 
 /** Detalles de presentación que se recuerdan entre aperturas de la app. */
 interface UiPreferences {
@@ -23,6 +25,10 @@ interface UiPreferences {
     /** Tema claro, oscuro o el del teléfono. Es del dispositivo: no cambia al cerrar sesión. */
     val themeMode: Flow<ThemeMode>
     suspend fun setThemeMode(mode: ThemeMode)
+
+    /** Idioma elegido dentro de la app, independiente del del teléfono. Tampoco cambia al cerrar sesión. */
+    val language: Flow<AppLanguage>
+    suspend fun setLanguage(language: AppLanguage)
 }
 
 @Singleton
@@ -42,5 +48,13 @@ class UiPreferencesImpl @Inject constructor(
 
     override suspend fun setThemeMode(mode: ThemeMode) {
         dataStore.edit { it[THEME_MODE_KEY] = mode.name }
+    }
+
+    override val language: Flow<AppLanguage> = dataStore.data.map { prefs ->
+        AppLanguage.fromStored(prefs[LANGUAGE_KEY])
+    }
+
+    override suspend fun setLanguage(language: AppLanguage) {
+        dataStore.edit { it[LANGUAGE_KEY] = language.name }
     }
 }

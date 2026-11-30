@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+
+    <string name="common_password_show">Afficher</string>
+    <string name="common_password_hide">Masquer</string>
+    <string name="common_back">Retour</string>
+    <string name="common_undo">Défaire</string>
+    <string name="common_delete">Supprimer</string>
+    <string name="common_cancel">Annuler</string>
+    <string name="common_understood">Compris</string>
+    <string name="common_accept">Accepter</string>
+    <string name="common_today">Aujourd\'hui</string>
+    <string name="common_show">Afficher</string>
+    <string name="common_hide">Masquer</string>
+    <string name="common_expanded">Déplié</string>
+    <string name="common_collapsed">Replié</string>
+    <string name="common_yesterday">Hier</string>
+    <string name="form_error_name_required">Saisissez un nom</string>
+    <string name="form_error_invalid_amount">Saisissez un montant valide, par exemple 1500,50</string>
+    <string name="error_insufficient_balance">Solde insuffisant : vous ne pouvez pas dépenser plus que ce qu\'il y a sur le compte.</string>
+    <string name="common_more_options">Plus d\'options</string>
+    <string name="header_greeting">Bonjour, %1$s</string>
+    <string name="header_menu_notifications">Notifications</string>
+    <string name="header_menu_statistics">Statistiques</string>
+    <string name="header_menu_settings">Paramètres</string>
+    <string name="header_menu_logout">Se déconnecter</string>
+    <string name="header_profile_content_description">Profil et paramètres</string>
+    <string name="currency_menu_content_description">Devise des totaux : %1$s. Modifier</string>
+    <string name="settings_default_currency_title">Devise par défaut</string>
+    <string name="settings_language_german">Allemand</string>
+    <string name="settings_language_french">Français</string>
+</resources>

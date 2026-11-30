@@ -37,7 +37,7 @@
 
     <!-- Currency -->
     <string name="currency_menu_content_description">Currency for totals: %1$s. Change</string>
-    <string name="currency_option_format">%1$s · %2$s</string>
+    <string name="currency_option_format" translatable="false">%1$s · %2$s</string>
 
     <!-- Settings -->
     <string name="settings_default_currency_title">Default currency</string>
@@ -57,6 +57,8 @@
     <string name="settings_language_system">Same as phone</string>
     <string name="settings_language_english">English</string>
     <string name="settings_language_spanish">Spanish</string>
+    <string name="settings_language_german">German</string>
+    <string name="settings_language_french">French</string>
 
     <!-- Export -->
     <string name="settings_export_title">Export transactions</string>
@@ -168,7 +170,7 @@
     <string name="settings_backup_create">Create backup</string>
     <string name="settings_backup_restore">Restore a backup</string>
     <string name="settings_backup_note">The backup includes everything saved in Budgment on this phone, including other users\' data if there is any.</string>
-    <string name="backup_file_name">Budgment %1$s.budgment</string>
+    <string name="backup_file_name" translatable="false">Budgment %1$s.budgment</string>
     <string name="backup_password_title">Backup password</string>
     <string name="backup_password_text">The file is encrypted with this password. Without it, the backup can\'t be restored and there\'s no way to recover it.</string>
     <string name="backup_password_label">Password</string>
@@ -733,9 +735,9 @@
     <string name="transactions_filter_date_last_30">Last 30 days</string>
     <string name="transactions_filter_date_this_year">This year</string>
     <string name="transactions_filter_date_custom">Choose dates…</string>
-    <string name="transactions_filter_date_range">%1$s – %2$s</string>
-    <string name="transactions_filter_multiple">%1$s (%2$d)</string>
-    <string name="transactions_filter_first_plus">%1$s +%2$d</string>
+    <string name="transactions_filter_date_range" translatable="false">%1$s – %2$s</string>
+    <string name="transactions_filter_multiple" translatable="false">%1$s (%2$d)</string>
+    <string name="transactions_filter_first_plus" translatable="false">%1$s +%2$d</string>
     <string name="transactions_filter_deleted_format">%1$s (deleted)</string>
     <string name="transactions_filter_all">All</string>
     <string name="transactions_filter_done">Done</string>

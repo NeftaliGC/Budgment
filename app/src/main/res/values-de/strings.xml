@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+
+    <string name="common_password_show">Anzeigen</string>
+    <string name="common_password_hide">Verbergen</string>
+    <string name="common_back">Zurück</string>
+    <string name="common_undo">Rückgängig</string>
+    <string name="common_delete">Löschen</string>
+    <string name="common_cancel">Abbrechen</string>
+    <string name="common_understood">Verstanden</string>
+    <string name="common_accept">OK</string>
+    <string name="common_today">Heute</string>
+    <string name="common_show">Anzeigen</string>
+    <string name="common_hide">Verbergen</string>
+    <string name="common_expanded">Ausgeklappt</string>
+    <string name="common_collapsed">Eingeklappt</string>
+    <string name="common_yesterday">Gestern</string>
+    <string name="form_error_name_required">Gib einen Namen ein</string>
+    <string name="form_error_invalid_amount">Gib einen gültigen Betrag ein, zum Beispiel 1500,50</string>
+    <string name="error_insufficient_balance">Unzureichendes Guthaben: Du kannst nicht mehr ausgeben, als auf dem Konto ist.</string>
+    <string name="common_more_options">Weitere Optionen</string>
+    <string name="header_greeting">Hallo, %1$s</string>
+    <string name="header_menu_notifications">Benachrichtigungen</string>
+    <string name="header_menu_statistics">Statistiken</string>
+    <string name="header_menu_settings">Einstellungen</string>
+    <string name="header_menu_logout">Abmelden</string>
+    <string name="header_profile_content_description">Profil und Einstellungen</string>
+    <string name="currency_menu_content_description">Währung der Summen: %1$s. Ändern</string>
+    <string name="settings_default_currency_title">Standardwährung</string>
+    <string name="settings_language_german">Deutsch</string>
+    <string name="settings_language_french">Französisch</string>
+</resources>

@@ -36,7 +36,7 @@
 
     <!-- Moneda -->
     <string name="currency_menu_content_description">Moneda de los totales: %1$s. Cambiar</string>
-    <string name="currency_option_format">%1$s · %2$s</string>
+
 
     <!-- Configuración -->
     <string name="settings_default_currency_title">Moneda por defecto</string>
@@ -56,6 +56,8 @@
     <string name="settings_language_system">Igual que el teléfono</string>
     <string name="settings_language_english">Inglés</string>
     <string name="settings_language_spanish">Español</string>
+    <string name="settings_language_german">Alemán</string>
+    <string name="settings_language_french">Francés</string>
 
     <!-- Exportar -->
     <string name="settings_export_title">Exportar movimientos</string>
@@ -174,7 +176,7 @@
     <string name="settings_backup_create">Crear respaldo</string>
     <string name="settings_backup_restore">Restaurar un respaldo</string>
     <string name="settings_backup_note">El respaldo incluye todo lo guardado en Budgment en este teléfono, también los datos de otros usuarios si los hay.</string>
-    <string name="backup_file_name">Budgment %1$s.budgment</string>
+
     <string name="backup_password_title">Contraseña del respaldo</string>
     <string name="backup_password_text">El archivo se cifra con esta contraseña. Sin ella no se puede restaurar y no hay forma de recuperarla.</string>
     <string name="backup_password_label">Contraseña</string>
@@ -754,9 +756,9 @@
     <string name="transactions_filter_date_last_30">Últimos 30 días</string>
     <string name="transactions_filter_date_this_year">Este año</string>
     <string name="transactions_filter_date_custom">Elegir fechas…</string>
-    <string name="transactions_filter_date_range">%1$s – %2$s</string>
-    <string name="transactions_filter_multiple">%1$s (%2$d)</string>
-    <string name="transactions_filter_first_plus">%1$s +%2$d</string>
+
+
+
     <string name="transactions_filter_deleted_format">%1$s (eliminada)</string>
     <string name="transactions_filter_all">Todas</string>
     <string name="transactions_filter_done">Listo</string>

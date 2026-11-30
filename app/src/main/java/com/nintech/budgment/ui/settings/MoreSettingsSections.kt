@@ -21,6 +21,11 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.MenuAnchorType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -100,38 +105,47 @@ fun AppearanceSection(themeMode: ThemeMode, onThemeModeChange: (ThemeMode) -> Un
 // Idioma
 
 /** Idioma de la app, con opción de seguir al teléfono. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LanguageSection(language: AppLanguage, onLanguageChange: (AppLanguage) -> Unit) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+
     Column(Modifier.padding(horizontal = 24.dp)) {
         SectionHeader(
             title = stringResource(R.string.settings_language_title),
             description = stringResource(R.string.settings_language_description)
         )
-    }
-    Spacer(Modifier.height(8.dp))
-    Column(Modifier.selectableGroup()) {
-        AppLanguage.entries.forEach { option ->
-            val selected = option == language
-            Row(
+        Spacer(Modifier.height(16.dp))
+
+        ExposedDropdownMenuBox(
+            expanded = expanded,
+            onExpandedChange = { expanded = it }
+        ) {
+            val currentLanguageText = stringResource(language.labelRes)
+            OutlinedTextField(
+                value = currentLanguageText,
+                onValueChange = {},
+                readOnly = true,
+                trailingIcon = {
+                    ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
+                },
                 modifier = Modifier
+                    .menuAnchor(MenuAnchorType.PrimaryNotEditable)
                     .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .selectable(selected = selected, role = Role.RadioButton, onClick = { onLanguageChange(option) })
-                    .padding(horizontal = 24.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically
+            )
+            ExposedDropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false }
             ) {
-                RadioButton(selected = selected, onClick = null)
-                Spacer(Modifier.width(16.dp))
-                Text(
-                    text = stringResource(
-                        when (option) {
-                            AppLanguage.SYSTEM -> R.string.settings_language_system
-                            AppLanguage.ENGLISH -> R.string.settings_language_english
-                            AppLanguage.SPANISH -> R.string.settings_language_spanish
+                AppLanguage.entries.forEach { option ->
+                    DropdownMenuItem(
+                        text = { Text(text = stringResource(option.labelRes)) },
+                        onClick = {
+                            onLanguageChange(option)
+                            expanded = false
                         }
-                    ),
-                    style = MaterialTheme.typography.bodyLarge
-                )
+                    )
+                }
             }
         }
     }

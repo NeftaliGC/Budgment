@@ -76,7 +76,7 @@ fun CategoryFormScreen(
     SurfaceSystemBars()
 
     Scaffold(
-        modifier = modifier,
+        modifier = modifier.imePadding(),
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(if (state.isEditing) R.string.category_form_title_edit else R.string.category_form_title_new)) },
@@ -181,6 +181,8 @@ fun CategoryFormScreen(
             ) {
                 Text(stringResource(R.string.category_form_save_button))
             }
+
+            Spacer(Modifier.height(24.dp))
         }
     }
 }

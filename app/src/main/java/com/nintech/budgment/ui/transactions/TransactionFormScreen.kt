@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -186,7 +187,8 @@ fun TransactionFormScreen(
     SurfaceSystemBars()
 
     Scaffold(
-        modifier = modifier,
+        // El teclado reduce el alto útil: sin esto, el scroll se queda por debajo de él.
+        modifier = modifier.imePadding(),
         topBar = {
             TopAppBar(
                 title = {
@@ -307,6 +309,9 @@ fun TransactionFormScreen(
                         )
                     )
                 }
+
+                // Recorrido extra para que el botón y la foto puedan subir por encima del teclado.
+                Spacer(Modifier.height(24.dp))
             }
         }
     }
@@ -655,6 +660,7 @@ private fun TransactionFormScreenPreview() {
 }
 
 @Preview(showBackground = true)
+@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun TransactionFormScreenErrorsPreview() {
     BudgmentTheme {

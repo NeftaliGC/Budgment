@@ -83,7 +83,7 @@ fun BudgetFormScreenContent(
     SurfaceSystemBars()
 
     Scaffold(
-        modifier = modifier,
+        modifier = modifier.imePadding(),
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(if (state.isEditing) R.string.budget_form_title_edit else R.string.budget_form_title_new)) },
@@ -231,6 +231,8 @@ fun BudgetFormScreenContent(
             Button(onClick = onSaveClick, enabled = !state.globalTaken, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                 Text(stringResource(R.string.budget_form_save_button))
             }
+
+            Spacer(Modifier.height(24.dp))
         }
     }
 }

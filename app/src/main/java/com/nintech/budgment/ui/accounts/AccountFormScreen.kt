@@ -91,7 +91,7 @@ fun AccountFormScreenContent(
     SurfaceSystemBars()
 
     Scaffold(
-        modifier = modifier,
+        modifier = modifier.imePadding(),
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(if (state.isEditing) R.string.account_form_title_edit else R.string.account_form_title_new)) },
@@ -300,6 +300,8 @@ fun AccountFormScreenContent(
             ) {
                 Text(stringResource(R.string.account_form_save_button))
             }
+
+            Spacer(Modifier.height(24.dp))
         }
     }
 }

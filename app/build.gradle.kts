@@ -32,6 +32,10 @@ android {
                 "proguard-rules.pro"
             )
         }
+        getByName("debug") {
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = rootProject.extra["debugVersionNameSuffix"] as String
+        }
     }
     androidResources {
         // Idiomas de la app (values/ = inglés, values-es/ = español) para el selector de idioma por app de Android 13+.

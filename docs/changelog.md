@@ -11,7 +11,7 @@ Todos los cambios notables de Budgment se documentan aquí. El formato sigue
 [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y el versionado
 [Semantic Versioning](https://semver.org/lang/es/).
 
-## [Unreleased]
+## [1.1.0] - 2026-12-01
 
 ### Nuevas funcionalidades
 - *(transactions)* Impedir gastos mayores que el saldo disponible
@@ -19,18 +19,23 @@ Todos los cambios notables de Budgment se documentan aquí. El formato sigue
 - *(settings)* Permitir elegir el idioma de la app
 - *(notifications)* Agregar recordatorio recurrente para registrar gastos
 - *(settings)* Agregar alemán y francés y rediseñar selector de idioma
+- *(auth)* Requerir aceptación de términos y políticas de privacidad
 
 ### Correcciones
 - *(ui)* Evitar que el teclado tape campos en formularios
 
 ### Documentación
 - *(changelog)* Añadir registro de cambios generado con git-cliff
+- *(changelog)* Actualizar registro con cambios recientes
 
 ### Compilación
 - Configurar applicationId y versión del build debug
+- Actualizar versión a 1.1.0 y habilitar minificación
 
 ### Mantenimiento
 - *(git)* Ignorar archivos locales de Android Studio
+- *(i18n)* Añadir descripciones de la configuración de moneda en alemán y francés
+- Ignorar archivo proguard-rules.pro generado localmente
 
 ## [1.0.0] - 2026-11-16
 

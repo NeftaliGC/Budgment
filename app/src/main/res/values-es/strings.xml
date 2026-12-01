@@ -777,4 +777,10 @@
     <string name="notification_expense_reminder_body">Anota lo que gastaste hoy para que tu saldo en Budgment coincida con el real.</string>
     <string name="inbox_settings_expense_reminder">Recordatorio de gastos</string>
     <string name="inbox_settings_expense_reminder_description">Te avisa dos veces al día si no has registrado nada en las últimas 12 horas.</string>
+
+    <string name="terms_and_conditions_title">Términos y Política de Privacidad</string>
+    <string name="terms_and_conditions_content">Los detalles de los Términos y Condiciones se mostrarán aquí.</string>
+    <string name="register_terms_accept">Acepto los Términos y la Política de Privacidad</string>
+    <string name="settings_about_title">Acerca de</string>
+    <string name="settings_about_version">Versión %1$s</string>
 </resources>

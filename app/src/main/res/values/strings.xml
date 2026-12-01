@@ -755,4 +755,10 @@
     <string name="notification_expense_reminder_body">Add what you spent today so your Budgment balance matches your real one.</string>
     <string name="inbox_settings_expense_reminder">Expense reminder</string>
     <string name="inbox_settings_expense_reminder_description">Reminds you twice a day if you haven\'t logged anything in the last 12 hours.</string>
+
+    <string name="terms_and_conditions_title">Terms and Privacy Policy</string>
+    <string name="terms_and_conditions_content">Terms and Conditions details will be displayed here.</string>
+    <string name="register_terms_accept">I accept the Terms and Privacy Policy</string>
+    <string name="settings_about_title">About</string>
+    <string name="settings_about_version">Version %1$s</string>
 </resources>

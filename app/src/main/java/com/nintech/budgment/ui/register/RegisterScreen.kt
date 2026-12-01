@@ -30,11 +30,14 @@ import com.nintech.budgment.ui.common.toMessage
 import androidx.compose.ui.platform.LocalInspectionMode
 import com.nintech.budgment.ui.theme.BudgmentTheme
 
+import androidx.compose.runtime.saveable.rememberSaveable
+
 @Composable
 fun RegisterScreen(
     onRegisterSuccess: () -> Unit,
     onBackClick: () -> Unit,
     onLoginClick: () -> Unit,
+    onTermsClick: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: RegisterViewModel? = if (LocalInspectionMode.current) null else hiltViewModel()
 ) {
@@ -52,6 +55,7 @@ fun RegisterScreen(
             onRegisterSuccess = onRegisterSuccess,
             onBackClick = onBackClick,
             onLoginClick = onLoginClick,
+            onTermsClick = onTermsClick,
             modifier = modifier
         )
     } else {
@@ -66,6 +70,7 @@ fun RegisterScreen(
             onRegisterSuccess = onRegisterSuccess,
             onBackClick = onBackClick,
             onLoginClick = onLoginClick,
+            onTermsClick = onTermsClick,
             modifier = modifier
         )
     }
@@ -83,10 +88,12 @@ fun RegisterScreenContent(
     onRegisterSuccess: () -> Unit,
     onBackClick: () -> Unit,
     onLoginClick: () -> Unit,
+    onTermsClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var passwordVisible by remember { mutableStateOf(false) }
-    var confirmPasswordVisible by remember { mutableStateOf(false) }
+    var passwordVisible by rememberSaveable { mutableStateOf(false) }
+    var confirmPasswordVisible by rememberSaveable { mutableStateOf(false) }
+    var termsAccepted by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(state.registerSuccess) {
         if (state.registerSuccess) onRegisterSuccess()
@@ -226,11 +233,33 @@ fun RegisterScreenContent(
                 )
             }
 
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Checkbox(
+                    checked = termsAccepted,
+                    onCheckedChange = { termsAccepted = it }
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                TextButton(
+                    onClick = onTermsClick,
+                    contentPadding = PaddingValues(5.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.register_terms_accept),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+            }
+
             Spacer(modifier = Modifier.height(28.dp))
 
             Button(
                 onClick = onRegisterClick,
-                enabled = !state.isLoading,
+                enabled = !state.isLoading && termsAccepted,
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 52.dp),
@@ -294,7 +323,8 @@ fun RegisterScreenPreview() {
             onRegisterClick = {},
             onRegisterSuccess = {},
             onBackClick = {},
-            onLoginClick = {}
+            onLoginClick = {},
+            onTermsClick = {}
         )
     }
 }

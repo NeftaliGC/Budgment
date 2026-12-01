@@ -11,6 +11,7 @@ sealed class BudgmentDestination(val route: String) {
     object Settings : BudgmentDestination("settings")
     object Statistics : BudgmentDestination("statistics")
     object Notifications : BudgmentDestination("notifications")
+    object TermsAndConditions : BudgmentDestination("terms_and_conditions")
     object PinSetup : BudgmentDestination("pin_setup/{mode}") {
         fun createRoute(mode: PinSetupMode) = "pin_setup/${mode.name.lowercase()}"
     }

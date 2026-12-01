@@ -22,6 +22,7 @@ import com.nintech.budgment.ui.transactions.TransactionsListScreen
 import com.nintech.budgment.ui.transfers.TransferFormScreen
 import com.nintech.budgment.ui.recurring.RecurringListScreen
 import com.nintech.budgment.ui.settings.SettingsScreen
+import com.nintech.budgment.ui.settings.TermsAndConditionsScreen
 import com.nintech.budgment.ui.lock.PinSetupScreen
 import com.nintech.budgment.ui.lock.PinSetupViewModel
 import com.nintech.budgment.ui.goals.GoalDetailScreen
@@ -68,7 +69,14 @@ fun BudgmentNavHost(
                     }
                 },
                 onBackClick = { navController.popBackStack() },
-                onLoginClick = { navController.popBackStack() }
+                onLoginClick = { navController.popBackStack() },
+                onTermsClick = { navController.navigate(BudgmentDestination.TermsAndConditions.route) }
+            )
+        }
+
+        composable(BudgmentDestination.TermsAndConditions.route) {
+            TermsAndConditionsScreen(
+                onBackClick = { navController.popBackStack() }
             )
         }
 
@@ -124,7 +132,8 @@ fun BudgmentNavHost(
         composable(BudgmentDestination.Settings.route) {
             SettingsScreen(
                 onBackClick = { navController.popBackStack() },
-                onPinSetupClick = { mode -> navController.navigate(BudgmentDestination.PinSetup.createRoute(mode)) }
+                onPinSetupClick = { mode -> navController.navigate(BudgmentDestination.PinSetup.createRoute(mode)) },
+                onTermsClick = { navController.navigate(BudgmentDestination.TermsAndConditions.route) }
             )
         }
         composable(

@@ -49,6 +49,7 @@ import com.nintech.budgment.ui.theme.BudgmentTheme
 fun SettingsScreen(
     onBackClick: () -> Unit,
     onPinSetupClick: (PinSetupMode) -> Unit,
+    onTermsClick: () -> Unit,
     viewModel: SettingsViewModel? = if (LocalInspectionMode.current) null else hiltViewModel()
 ) {
     if (viewModel != null) {
@@ -75,7 +76,8 @@ fun SettingsScreen(
             photos = { PhotosSection() },
             backup = { BackupSection() },
             export = { ExportSection() },
-            account = { AccountSection() }
+            account = { AccountSection() },
+            about = { AboutSection(onTermsClick = onTermsClick) }
         )
     } else {
         SettingsScreenContent(
@@ -90,7 +92,8 @@ fun SettingsScreen(
             appearance = { AppearanceSection(ThemeMode.SYSTEM, onThemeModeChange = {}) },
             language = { LanguageSection(AppLanguage.SYSTEM, onLanguageChange = {}) },
             export = { ExportSectionContent(busy = false, onExportClick = {}) },
-            account = { AccountSectionContent(onChangePasswordClick = {}, onDeleteUserClick = {}) }
+            account = { AccountSectionContent(onChangePasswordClick = {}, onDeleteUserClick = {}) },
+            about = { AboutSection(onTermsClick = {}) }
         )
     }
 }
@@ -107,7 +110,8 @@ fun SettingsScreenContent(
     language: @Composable () -> Unit = {},
     export: @Composable () -> Unit = {},
     account: @Composable () -> Unit = {},
-    backup: @Composable () -> Unit = {}
+    backup: @Composable () -> Unit = {},
+    about: @Composable () -> Unit = {}
 ) {
     SurfaceSystemBars()
 
@@ -216,6 +220,9 @@ fun SettingsScreenContent(
 
             HorizontalDivider(Modifier.padding(vertical = 24.dp))
             account()
+
+            HorizontalDivider(Modifier.padding(vertical = 24.dp))
+            about()
         }
     }
 }
@@ -237,7 +244,8 @@ private fun SettingsScreenPreview() {
             appearance = { AppearanceSection(ThemeMode.SYSTEM, onThemeModeChange = {}) },
             language = { LanguageSection(AppLanguage.SYSTEM, onLanguageChange = {}) },
             export = { ExportSectionContent(busy = false, onExportClick = {}) },
-            account = { AccountSectionContent(onChangePasswordClick = {}, onDeleteUserClick = {}) }
+            account = { AccountSectionContent(onChangePasswordClick = {}, onDeleteUserClick = {}) },
+            about = { AboutSection(onTermsClick = {}) }
         )
     }
 }

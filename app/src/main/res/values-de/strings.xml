@@ -28,6 +28,9 @@
     <string name="header_profile_content_description">Profil und Einstellungen</string>
     <string name="currency_menu_content_description">Währung der Summen: %1$s. Ändern</string>
     <string name="settings_default_currency_title">Standardwährung</string>
+    <string name="settings_default_currency_description">Deine Summen werden in dieser Währung angezeigt. Sie wird beim Erstellen eines Kontos vorgeschlagen, und deine Budgetgrenzen sind darin festgelegt.</string>
+    <string name="settings_currency_budgets_note">Wenn du sie änderst, behalten deine Budgets ihre Beträge, nun in der neuen Währung. Überprüfe die Limits.</string>
+    <string name="settings_currency_rate_note">Für Umrechnungen wird der tägliche Referenzkurs der Europäischen Zentralbank verwendet.</string>
     <string name="settings_language_german">Deutsch</string>
     <string name="settings_language_french">Französisch</string>
 </resources>

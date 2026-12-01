@@ -28,6 +28,9 @@
     <string name="header_profile_content_description">Profil et paramètres</string>
     <string name="currency_menu_content_description">Devise des totaux : %1$s. Modifier</string>
     <string name="settings_default_currency_title">Devise par défaut</string>
+    <string name="settings_default_currency_description">Vos totaux sont affichés dans cette devise. Elle est proposée lors de la création du compte, et vos limites de budget sont définies dans cette devise.</string>
+    <string name="settings_currency_budgets_note">Si vous la modifiez, vos budgets conservent leurs montants, désormais dans la nouvelle devise. Vérifiez leurs limites.</string>
+    <string name="settings_currency_rate_note">Les conversions utilisent le taux de référence quotidien de la Banque centrale européenne.</string>
     <string name="settings_language_german">Allemand</string>
     <string name="settings_language_french">Français</string>
 </resources>

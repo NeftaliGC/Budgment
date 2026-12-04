@@ -11,6 +11,23 @@ Todos los cambios notables de Budgment se documentan aquí. El formato sigue
 [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y el versionado
 [Semantic Versioning](https://semver.org/lang/es/).
 
+## [1.1.1] - 2026-12-03
+
+### Correcciones
+- *(exchange-rates)* Conservar el modelo de respuesta en builds minificados
+
+### Documentación
+- *(changelog)* Actualizar registro de cambios para la versión 1.1.0
+- Licenciar el proyecto bajo GPLv3 y pasar el README al inglés
+
+### Compilación
+- Incrementar versionCode a 2 para la versión 1.1.0
+- Actualizar versión a 1.1.1
+
+### Mantenimiento
+- Ignorar la carpeta de documentación interna
+- Versionar proguard-rules.pro
+
 ## [1.1.0] - 2026-12-01
 
 ### Nuevas funcionalidades
